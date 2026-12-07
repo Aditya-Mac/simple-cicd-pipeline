@@ -4,7 +4,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return "Hello! CI/CD pipeline is working."
+    return "Hello! Version 2 deployed through Jenkins."
 
 @app.route("/health")
 def health():
