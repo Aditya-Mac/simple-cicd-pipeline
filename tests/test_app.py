@@ -13,17 +13,16 @@ class TestFlaskApplication(unittest.TestCase):
 
     def setUp(self):
         """Create an isolated temporary database for each test."""
-        self.db_file = tempfile.NamedTemporaryFile(delete=False)
-        self.db_file.close()
-
-        app.config["DATABASE"] = self.db_file.name
+        with tempfile.NamedTemporaryFile(delete=False) as db_file:
+            self.db_file = db_file.name
+        app.config["DATABASE"] = self.db_file
         init_db()
 
         self.client = app.test_client()
 
     def tearDown(self):
         """Remove the temporary database."""
-        os.unlink(self.db_file.name)
+        os.unlink(self.db_file)
 
     def test_home_page(self):
         """Verify the home page response."""

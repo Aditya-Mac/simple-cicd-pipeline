@@ -22,7 +22,7 @@ def get_db():
 
 
 @app.teardown_appcontext
-def close_db(error=None):
+def close_db(_error=None):
     """Close the database connection after each request."""
     db = g.pop("db", None)
 
