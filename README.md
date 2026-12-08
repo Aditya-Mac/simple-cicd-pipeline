@@ -38,6 +38,7 @@ flowchart TD
     L -->|PASS| M[Deploy]
     L -->|FAIL| N[Stop Pipeline]
     M --> O[Running Container]
+```
 
 ## Git Branching Strategy
 
