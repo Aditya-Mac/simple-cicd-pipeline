@@ -21,41 +21,24 @@ The pipeline automates Python code quality checks, Docker image builds, applicat
 
 ## Architecture
 
-Developer
-    |
-    v
-GitHub Repository
-    |
-    +---- develop branch
-    |         |
-    |         v
-    |    GitHub Actions
-    |      - Pylint
-    |      - Docker Image CI
-    |
-    +---- main branch
-              |
-              v
-        Jenkins SCM Polling
-              |
-              v
-           Checkout
-              |
-              v
-          Docker Build
-              |
-              v
-        Application Test
-              |
-         +----+----+
-         |         |
-        PASS      FAIL
-         |         |
-         v         v
-       Deploy     Stop
-         |
-         v
-    Running Container
+```mermaid
+flowchart TD
+    A[Developer] --> B[GitHub Repository]
+    B --> C[develop branch]
+    C --> D[GitHub Actions]
+    D --> E[Pylint]
+    D --> F[Docker Image CI]
+    E --> G[Review and Merge]
+    F --> G
+    G --> H[main branch]
+    H --> I[Jenkins SCM Polling]
+    I --> J[Checkout]
+    J --> K[Docker Build]
+    K --> L[Application Test]
+    L -->|PASS| M[Deploy]
+    L -->|FAIL| N[Stop Pipeline]
+    M --> O[Running Container]
+```
 
 ## Git Branching Strategy
 
