@@ -1,3 +1,4 @@
+
 # Simple CI/CD Pipeline
 
 ## Project Overview
@@ -37,7 +38,8 @@ flowchart TD
     K --> L[Application Test]
     L -->|PASS| M[Deploy]
     L -->|FAIL| N[Stop Pipeline]
-    M --> O[Running Container]
+    M --> O[TaskFlow Container]
+    O --> P[Persistent SQLite Data]
 ```
 
 ## Git Branching Strategy
@@ -69,6 +71,7 @@ Responsibilities:
 - Install application dependencies.
 - Install Pylint.
 - Analyze Python source files.
+- Run application unit tests.
 - Report code quality issues.
 
 ### Docker Image CI
@@ -83,14 +86,18 @@ Responsibilities:
 
 ## Application Details
 
-The Flask application provides two endpoints:
+TaskFlow is a Flask-based task management application with:
 
-| Endpoint | Description |
-|---|---|
-| / | Application welcome message |
-| /health | Application health status |
+- Task creation and deletion.
+- Task status updates.
+- Search by task title.
+- Filtering by task status.
+- Dashboard summary cards.
+- SQLite database persistence.
 
 Application port: 5000
+
+Health endpoint: `/health`
 
 ## Docker Configuration
 
@@ -100,8 +107,10 @@ The Dockerfile:
 
 - Uses Python 3.13 slim.
 - Installs dependencies from requirements.txt.
-- Copies application source code.
+- Copies application source code and frontend files.
+- Creates the data directory.
 - Exposes port 5000.
+- Uses `/data` for persistent application data.
 - Starts the Flask application.
 
 ## Jenkins CI/CD Pipeline
@@ -115,28 +124,53 @@ Pipeline stages:
 | Checkout | Retrieve source code |
 | Build | Build Docker image |
 | Test | Start a temporary container and verify application health |
-| Deploy | Deploy the application container |
-| Post Cleanup | Remove the temporary test container |
+| Deploy | Deploy the TaskFlow container |
+| Cleanup Old Images | Retain the latest three application images |
 
 ### Application Testing
 
-Jenkins starts a temporary container on port 5002.
+Jenkins starts a temporary container named `flask-test` on port 5002.
 
 The pipeline verifies:
 
 - Whether the application container is running.
-- Whether the /health endpoint responds successfully.
+- Whether the `/health` endpoint responds successfully.
 - Whether the application starts without errors.
 
 If testing fails, deployment is skipped.
+
+The temporary test container is removed after pipeline execution.
 
 ### Deployment
 
 After successful testing, Jenkins deploys the application with:
 
-- Container name: cicd-flask
-- Application port: 5000
-- Restart policy: unless-stopped
+| Configuration | Value |
+|---|---|
+| Container name | `taskflow` |
+| Previous container name | `taskflow-previous` |
+| Docker image | `cicd-flask:<BUILD_NUMBER>` |
+| Application port | 5000 |
+| Restart policy | `unless-stopped` |
+| Database volume | `task-data:/data` |
+
+### Rollback
+
+If deployment fails:
+
+- The failed TaskFlow container is removed.
+- The previous container is restored.
+- The previous container is restarted.
+
+### Persistent Storage
+
+The application uses a Docker named volume:
+
+`task-data`
+
+The volume stores the SQLite database at `/data`.
+
+Application data remains available across container replacements and deployments.
 
 ## Run the Application Locally
 
@@ -153,7 +187,6 @@ After successful testing, Jenkins deploys the application with:
 
 ### Verify Application
 
-    curl http://localhost:5000/
     curl http://localhost:5000/health
 
 Expected health response:
@@ -167,14 +200,16 @@ Expected health response:
 ## Key Concepts Demonstrated
 
 - Git branching and version control.
-- Automated Python linting.
+- Automated Python linting and unit testing.
 - Docker image building.
 - Jenkins pipeline automation.
 - Container health checks.
-- Deployment failure handling.
-- Automated cleanup.
+- Deployment failure handling and rollback.
+- Persistent Docker volumes.
+- Automated image cleanup.
 - Continuous Integration and Continuous Deployment.
 
 ## Repository
 
 https://github.com/Aditya-Mac/simple-cicd-pipeline
+
