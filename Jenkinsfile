@@ -54,15 +54,20 @@ pipeline {
         stage('Deploy') {
             steps {
                 sh '''
-                    docker rm -f cicd-flask-previous || true
+                    docker rm -f taskflow-previous || true
 
-                    if docker container inspect cicd-flask >/dev/null 2>&1; then
+                    if docker container inspect taskflow >/dev/null 2>&1; then
+                        docker stop taskflow
+                        docker rename taskflow taskflow-previous
+
+                    elif docker container inspect cicd-flask >/dev/null 2>&1; then
+                        echo "Migrating old container name to taskflow..."
                         docker stop cicd-flask
-                        docker rename cicd-flask cicd-flask-previous
+                        docker rename cicd-flask taskflow-previous
                     fi
 
                     if docker run -d \
-                        --name cicd-flask \
+                        --name taskflow \
                         --restart unless-stopped \
                         -v task-data:/data \
                         -p 5000:5000 \
@@ -79,16 +84,17 @@ pipeline {
                         done
 
                         if [ "$DEPLOYED" -eq 1 ]; then
-                            echo "Deployment successful"
-                            docker rm -f cicd-flask-previous || true
+                            echo "TaskFlow deployment successful"
+                            docker rm -f taskflow-previous || true
+                            docker rm -f cicd-flask || true
                         else
                             echo "Deployment failed. Rolling back..."
-                            docker logs cicd-flask || true
-                            docker rm -f cicd-flask || true
+                            docker logs taskflow || true
+                            docker rm -f taskflow || true
 
-                            if docker container inspect cicd-flask-previous >/dev/null 2>&1; then
-                                docker rename cicd-flask-previous cicd-flask
-                                docker start cicd-flask
+                            if docker container inspect taskflow-previous >/dev/null 2>&1; then
+                                docker rename taskflow-previous taskflow
+                                docker start taskflow
                             fi
 
                             exit 1
@@ -97,9 +103,9 @@ pipeline {
                     else
                         echo "Container startup failed. Rolling back..."
 
-                        if docker container inspect cicd-flask-previous >/dev/null 2>&1; then
-                            docker rename cicd-flask-previous cicd-flask
-                            docker start cicd-flask
+                        if docker container inspect taskflow-previous >/dev/null 2>&1; then
+                            docker rename taskflow-previous taskflow
+                            docker start taskflow
                         fi
 
                         exit 1
@@ -136,7 +142,7 @@ pipeline {
                  PIPELINE SUCCESSFUL
             =================================
             Build: ${BUILD_NUMBER}
-            Application: cicd-flask
+            Application: taskflow
             Status: Deployment completed
             =================================
             '''
