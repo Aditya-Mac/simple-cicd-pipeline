@@ -21,16 +21,31 @@ pipeline {
         stage('Test') {
             steps {
                 sh '''
+                    docker rm -f flask-test || true
+
                     docker run -d \
                       --name flask-test \
                       -p 5002:5000 \
                       $IMAGE
 
-                    sleep 3
+                    for i in $(seq 1 10); do
+                        if ! docker inspect -f '{{.State.Running}}' flask-test | grep -q true; then
+                            echo "Application container exited!"
+                            docker logs flask-test
+                            exit 1
+                        fi
 
-                    curl -f http://localhost:5002/health
+                        if curl -fsS http://localhost:5002/health; then
+                            echo "Application test passed"
+                            exit 0
+                        fi
 
-                    docker rm -f flask-test
+                        sleep 2
+                    done
+
+                    echo "Application health check failed"
+                    docker logs flask-test
+                    exit 1
                 '''
             }
         }
@@ -48,10 +63,11 @@ pipeline {
                 '''
             }
         }
-        stage('Cleanup') {
-            steps {
-                sh 'docker image prune -f'
-            }
+    }
+
+    post {
+        always {
+            sh 'docker rm -f flask-test || true'
         }
-     }
+    }
 }
