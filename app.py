@@ -3,7 +3,7 @@
 
 import sqlite3
 
-from flask import Flask, jsonify, request, g
+from flask import Flask, jsonify, request, g, render_template
 
 app = Flask(__name__)
 
@@ -49,12 +49,8 @@ def init_db():
 
 @app.route("/")
 def home():
-    """Return the application welcome message."""
-    return jsonify(
-        message="Welcome to Task Management API",
-        version="1.0"
-    )
-
+    """Display the task management dashboard."""
+    return render_template("index.html")
 
 @app.route("/health")
 def health():

@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskFlow | Task Manager</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <h1>TaskFlow</h1>
+        <p>Manage your work. Track your progress.</p>
+    </header>
+
+    <main>
+
+        <!-- Dashboard Summary -->
+        <section class="cards">
+
+            <div class="card">
+                <p>Total Tasks</p>
+                <h2 id="total">0</h2>
+            </div>
+
+            <div class="card">
+                <p>Pending</p>
+                <h2 id="pending">0</h2>
+            </div>
+
+            <div class="card">
+                <p>In Progress</p>
+                <h2 id="progress">0</h2>
+            </div>
+
+            <div class="card">
+                <p>Completed</p>
+                <h2 id="completed">0</h2>
+            </div>
+
+        </section>
+
+        <!-- Add New Task -->
+        <section class="panel">
+
+            <h2>Add New Task</h2>
+
+            <form id="task-form" class="task-form">
+
+                <input
+                    type="text"
+                    id="task-title"
+                    placeholder="Enter a task..."
+                    required
+                >
+
+                <button type="submit">Add Task</button>
+
+            </form>
+
+            <p id="message"></p>
+
+            <!-- Task Search and Filter -->
+            <div class="task-toolbar">
+
+                <h2>My Tasks</h2>
+
+                <input
+                    type="search"
+                    id="search-task"
+                    placeholder="Search tasks..."
+                >
+
+                <select id="filter-status">
+
+                    <option value="all">All Tasks</option>
+                    <option value="pending">Pending</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="completed">Completed</option>
+
+                </select>
+
+            </div>
+
+            <!-- Task Table -->
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Task</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="task-list"></tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
+
