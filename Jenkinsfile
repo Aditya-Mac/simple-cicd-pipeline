@@ -48,5 +48,10 @@ pipeline {
                 '''
             }
         }
-    }
+        stage('Cleanup') {
+            steps {
+                sh 'docker image prune -f'
+            }
+        }
+     }
 }
