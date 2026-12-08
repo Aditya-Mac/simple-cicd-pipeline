@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -26,7 +27,7 @@ pipeline {
                     docker run -d \
                       --name flask-test \
                       -p 5002:5000 \
-                      $IMAGE
+                      "$IMAGE"
 
                     for i in $(seq 1 10); do
                         if ! docker inspect -f '{{.State.Running}}' flask-test | grep -q true; then
@@ -105,6 +106,26 @@ pipeline {
                 '''
             }
         }
+
+        stage('Cleanup Old Images') {
+            steps {
+                sh '''
+                    echo "Keeping the latest 3 application images..."
+
+                    docker images cicd-flask \
+                        --format '{{.Tag}}' |
+                        grep -E '^[0-9]+$' |
+                        sort -rn |
+                        tail -n +4 |
+                        while read tag; do
+                            docker rmi "cicd-flask:$tag" || true
+                        done
+
+                    echo "Image cleanup completed"
+                    docker images cicd-flask
+                '''
+            }
+        }
     }
 
     post {
@@ -113,3 +134,4 @@ pipeline {
         }
     }
 }
+
