@@ -25,13 +25,12 @@ class TestFlaskApplication(unittest.TestCase):
         os.unlink(self.db_file)
 
     def test_home_page(self):
-        """Verify the home page response."""
+        """Verify the dashboard page loads successfully."""
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(
-            response.json["message"],
-            "Welcome to Task Management API"
-        )
+        self.assertIn(b"TaskFlow", response.data)
+        self.assertIn(b"search-task", response.data)
+        self.assertIn(b"filter-status", response.data)
 
     def test_health_endpoint(self):
         """Verify the health endpoint response."""

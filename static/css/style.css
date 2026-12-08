@@ -1,0 +1,184 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6fb;
+    color: #202b3c;
+}
+
+header {
+    background: #202b46;
+    color: white;
+    padding: 22px 8%;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 25px;
+}
+
+header p {
+    margin: 7px 0 0;
+    color: #c5cce0;
+}
+
+main {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.card, .panel {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #1720330d;
+}
+
+.card p {
+    color: #69758a;
+    margin: 0 0 10px;
+}
+
+.card h2 {
+    margin: 0;
+    font-size: 30px;
+}
+
+.panel h2 {
+    margin-top: 0;
+}
+
+.task-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+input, select, button {
+    padding: 12px;
+    border: 1px solid #dce1eb;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+input {
+    flex: 1;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    background: #4968d8;
+    color: white;
+}
+
+button:hover {
+    background: #3452bd;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 15px 10px;
+    text-align: left;
+    border-bottom: 1px solid #edf0f5;
+}
+
+th {
+    color: #69758a;
+    font-size: 13px;
+}
+
+.status {
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.delete {
+    background: #e74c3c;
+    padding: 8px 12px;
+}
+
+.delete:hover {
+    background: #c0392b;
+}
+
+#message {
+    color: #d04438;
+    margin-bottom: 15px;
+}
+
+@media (max-width: 700px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .task-form {
+        flex-direction: column;
+    }
+
+    .panel {
+        overflow-x: auto;
+    }
+
+    table {
+        min-width: 550px;
+    }
+}
+
+.task-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.task-toolbar h2 {
+    margin: 0;
+    margin-right: auto;
+}
+
+.task-toolbar input {
+    max-width: 220px;
+}
+
+.task-toolbar select {
+    min-width: 140px;
+}
+
+@media (max-width: 700px) {
+    .task-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .task-toolbar h2 {
+        width: 100%;
+    }
+
+    .task-toolbar input,
+    .task-toolbar select {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+.empty-message {
+    text-align: center;
+    color: #69758a;
+    padding: 25px;
+}
