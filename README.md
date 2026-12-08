@@ -20,6 +20,8 @@ The pipeline automates Python code quality checks, Docker image builds, applicat
 | Jenkins | CI/CD automation |
 
 ## Architecture
+
+```mermaid
 flowchart TD
     A[Developer] --> B[GitHub Repository]
     B --> C[develop branch]
