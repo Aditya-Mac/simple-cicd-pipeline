@@ -53,13 +53,55 @@ pipeline {
         stage('Deploy') {
             steps {
                 sh '''
-                    docker rm -f cicd-flask || true
+                    docker rm -f cicd-flask-previous || true
 
-                    docker run -d \
-                      --name cicd-flask \
-                      --restart unless-stopped \
-                      -p 5000:5000 \
-                      $IMAGE
+                    if docker container inspect cicd-flask >/dev/null 2>&1; then
+                        docker stop cicd-flask
+                        docker rename cicd-flask cicd-flask-previous
+                    fi
+
+                    if docker run -d \
+                        --name cicd-flask \
+                        --restart unless-stopped \
+                        -p 5000:5000 \
+                        "$IMAGE"; then
+
+                        DEPLOYED=0
+
+                        for i in $(seq 1 10); do
+                            if curl -fsS http://localhost:5000/health; then
+                                DEPLOYED=1
+                                break
+                            fi
+                            sleep 2
+                        done
+
+                        if [ "$DEPLOYED" -eq 1 ]; then
+                            echo "Deployment successful"
+                            docker rm -f cicd-flask-previous || true
+                        else
+                            echo "Deployment failed. Rolling back..."
+                            docker logs cicd-flask || true
+                            docker rm -f cicd-flask || true
+
+                            if docker container inspect cicd-flask-previous >/dev/null 2>&1; then
+                                docker rename cicd-flask-previous cicd-flask
+                                docker start cicd-flask
+                            fi
+
+                            exit 1
+                        fi
+
+                    else
+                        echo "Container startup failed. Rolling back..."
+
+                        if docker container inspect cicd-flask-previous >/dev/null 2>&1; then
+                            docker rename cicd-flask-previous cicd-flask
+                            docker start cicd-flask
+                        fi
+
+                        exit 1
+                    fi
                 '''
             }
         }
