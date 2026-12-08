@@ -11,3 +11,7 @@ venv/
 
 # Environment variables
 .env
+
+# SQLite database files
+*.db
+*.sqlite3

@@ -64,6 +64,7 @@ pipeline {
                     if docker run -d \
                         --name cicd-flask \
                         --restart unless-stopped \
+                        -v task-data:/data \
                         -p 5000:5000 \
                         "$IMAGE"; then
 
