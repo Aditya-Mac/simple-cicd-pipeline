@@ -1,5 +1,4 @@
-
-name: Pylint
+name: Pylint and Unit Tests
 
 on: [push]
 
@@ -9,6 +8,7 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.13"]
+
     steps:
     - uses: actions/checkout@v4
 
@@ -23,6 +23,10 @@ jobs:
         pip install -r requirements.txt
         pip install pylint
 
-    - name: Analysing the code with pylint
+    - name: Run unit tests
+      run: |
+        python -m unittest discover -s tests -v
+
+    - name: Analyse code with pylint
       run: |
         pylint $(git ls-files '*.py')
