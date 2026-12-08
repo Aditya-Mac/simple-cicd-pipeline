@@ -129,8 +129,32 @@ pipeline {
     }
 
     post {
+        success {
+            echo '''
+            =================================
+                 PIPELINE SUCCESSFUL
+            =================================
+            Build: ${BUILD_NUMBER}
+            Application: cicd-flask
+            Status: Deployment completed
+            =================================
+            '''
+        }
+
+        failure {
+            echo '''
+            =================================
+                 PIPELINE FAILED
+            =================================
+            Build: ${BUILD_NUMBER}
+            Check the Jenkins console for errors.
+            =================================
+            '''
+        }
+
         always {
             sh 'docker rm -f flask-test || true'
+            echo "Pipeline execution finished. Build: ${BUILD_NUMBER}"
         }
     }
 }
